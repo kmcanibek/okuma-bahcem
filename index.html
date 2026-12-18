@@ -55,14 +55,18 @@ main{max-width:1460px}section{border-radius:14px;box-shadow:0 3px 0 #ded8c8}
 #cloudStatus[data-tone="wait"]{color:#8a672a}
 #cloudBar .actions{margin:0}
 </style></head><body><header><div><div class="eyebrow">2026–2027 • OKUMA YOLCULUĞU</div><h1>🌱 Okuma Bahçem</h1><p>Her kitapla bir yaprak, her haftayla yeni bir başlangıç.</p></div></header><main>
-<section id="cloudLogin" aria-label="Öğretmen girişi"><h2>🌱 Bahçene giriş yap</h2><p>Bilgisayarında ve sınıfların akıllı tahtalarında aynı hesapla giriş yap. Bitkilerin gelişimi tüm cihazlarda eşitlensin.</p>
-<p class="cloud-note" id="migrationHint" hidden>Bu cihazda daha önce kaydedilmiş dersler var. Giriş yaptığında mevcut kayıtların güvenli biçimde bulutla birleştirilecek; JSON yüklemene gerek yok.</p>
+<section id="cloudLogin" aria-label="Öğretmen girişi"><h2>🌱 Bahçene giriş yap</h2><p>Aynı kullanıcı adı ve şifreyle tüm sınıflardaki kayıtlarına ulaş.</p>
+<p class="cloud-note" id="migrationHint" hidden>Bu cihazdaki eski ders kayıtları ilk girişinde otomatik olarak buluta aktarılacak.</p>
 <form id="cloudForm">
-<label>E-posta adresi<input id="cloudEmail" type="email" autocomplete="username" placeholder="E-posta adresin" required></label>
-<label>Hesap parolası<input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Hesap parolan" required></label>
-<label>Bahçe şifreleme anahtarı<input id="cloudPhrase" type="password" autocomplete="off" spellcheck="false" placeholder="En az 16 karakter, hesap parolandan farklı" required minlength="16"></label>
-<p class="muted">İlk kullanımda hesap oluştur. Kayıtları şifrelemek için en az 16 karakterli, başkalarının tahmin edemeyeceği ayrı bir anahtar belirle. Her cihazda aynı anahtarı gir; unutursan bulut kayıtları açılamaz.</p>
-<div class="cloud-auth-buttons"><button id="cloudLoginButton" type="submit" class="primary">Bahçeme giriş yap</button><button id="cloudRegister" type="button">İlk kez hesap oluştur</button></div>
+<label>Kullanıcı adı<input id="cloudUsername" type="text" value="mertcanibek" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+<label>Şifre<input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Şifren" required></label>
+<div class="cloud-auth-buttons"><button id="cloudLoginButton" type="submit" class="primary">Bahçeme giriş yap</button><button id="cloudRegister" type="button">İlk kurulum</button></div>
+<div id="cloudSetup" hidden class="cloud-note" style="display:grid;gap:10px">
+<strong>İlk kez bilgisayarından kur</strong>
+<p style="margin:0">Sana verilen tek seferlik kurulum kodunu ve en az 12 karakterli, güçlü bir şifreyi yaz. Şifreni güvenli bir yerde sakla; öğrenci kayıtlarını açmak için gereklidir.</p>
+<label>Kurulum kodu<input id="cloudSetupCode" type="password" autocomplete="off" placeholder="Tek seferlik kod" spellcheck="false"></label>
+<label>Şifreyi tekrar yaz<input id="cloudConfirm" type="password" autocomplete="new-password" placeholder="Yeni şifreni tekrar yaz"></label>
+<button id="cloudActivate" type="button" class="primary">Şifreyi oluştur ve bahçeyi aç</button></div>
 </form><p id="cloudMessage" role="status" aria-live="polite" class="muted"></p></section>
 <div id="appShell" hidden><section id="cloudBar"><span id="cloudStatus" role="status" aria-live="polite">☁ Bulut bağlantısı hazır</span><div class="actions"><button id="cloudRefresh">↻ Şimdi eşitle</button><button id="cloudLogout">Çıkış yap</button></div></section>
 <section id="unlockPanel" hidden><h2>Bahçeni aç</h2><p>Üç sınıfın 58 kişilik hazır listesi şifreli olarak yüklendi. İlk kullanımda erişim kodunu gir; dosya yüklemene gerek yok.</p><form id="unlockForm"><label>Erişim kodu<input id="unlockCode" type="password" autocomplete="off" spellcheck="false" required></label><button id="unlockSubmit" type="submit" class="primary">Öğrencileri yükle</button></form><p id="unlockMessage" role="status" class="muted"></p><p class="muted">Liste ve ders kayıtları şifreli olarak hesabınla eşitlenir. Ortak cihazda dersten sonra Çıkış yap düğmesini kullan.</p></section>
@@ -302,7 +306,7 @@ async function syncCloud(){
 }
 function lockUI(){
   $('appShell').hidden=true;$('cloudLogin').hidden=false;$('cloudLogin').scrollIntoView({block:'start'});
-  $('cloudPassword').value='';$('cloudPhrase').value='';$('unlockCode').value='';overlay.hidden=true;
+  resetAuthInput();$('unlockCode').value='';overlay.hidden=true;
   data=blank();shadow=null;render();$('cloudLoginButton').focus();
 }
 async function logoutCloud(automatic=false){
@@ -320,40 +324,82 @@ async function logoutCloud(automatic=false){
   clearTimeout(syncTimer);clearTimeout(retryTimer);session=null;vaultKey=null;vaultSalt='';pending=[];shadow=null;lockUI();$('cloudLogout').disabled=false;
   authMessage(automatic?'Gizlilik için oturum kapatıldı. Yeniden giriş yap.':'Oturum kapatıldı.');
 }
+const LOGIN_NAME='mertcanibek',LOGIN_ENDPOINT='/functions/v1/okuma-bahcem-login';
+function usernameValue(){return $('cloudUsername').value.trim().toLowerCase()}
+function safePassword(password){
+  if(password.length<12||password.length>128)return false;
+  const lower=password.toLowerCase();
+  if(lower.includes('mertcanibek')||lower.includes('123456')||lower.includes('password')||lower.includes('qwerty')||lower.includes('sifre'))return false;
+  if(new Set(password).size<6)return false;
+  return true;
+}
+// A domain-separated credential is sent to Auth; the raw passphrase stays on the device
+// and derives the existing, independently salted encryption key for the student vault.
+async function authProof(password){
+  const base=await crypto.subtle.importKey('raw',utf8.encode(password),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',salt:utf8.encode('okuma-bahcem:auth:v1:eijxawypbhlnimkvvyws:'+LOGIN_NAME),iterations:600000,hash:'SHA-256'},base,256);
+  return encode64(new Uint8Array(bits)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function setBusy(active){authBusy=active;for(const id of ['cloudLoginButton','cloudRegister','cloudActivate'])$(id).disabled=active}
+function resetAuthInput(){
+  $('cloudPassword').value='';$('cloudSetupCode').value='';$('cloudConfirm').value='';$('cloudSetup').hidden=true;$('cloudRegister').textContent='İlk kurulum';$('cloudPassword').autocomplete='current-password';
+}
+async function signInGarden(password,proof){
+  const r=await api(LOGIN_ENDPOINT,{method:'POST',body:{action:'login',username:LOGIN_NAME,password_proof:proof}});
+  setSession(r);
+  const opened=await openVault(password);
+  pending=await restoreJournal();data=applyPatch(opened,pending);shadow=clone(data);
+  resetAuthInput();$('cloudLogin').hidden=true;$('appShell').hidden=false;
+  $('unlockPanel').hidden=classes.every(c=>data.rosters[c]?.length);
+  authMessage('');lastActivity=Date.now();render();cloudStatus('☁ Bulut bağlantısı hazır','ok');
+  if(pending.length)scheduleCloud(50);
+}
+function clearFailedAuth(){session=null;vaultKey=null;vaultSalt='';pending=[];shadow=null;data=blank()}
+function loginError(err){
+  if(err.message==='parola')return 'Şifre kayıt kasasını açamadı. Eski kayıtlar değiştirilmedi.';
+  if(err.status===429)return 'Çok sayıda giriş denemesi yapıldı. Bir süre bekleyip tekrar dene.';
+  if(err.code==='invalid_credentials'||err.status===401)return 'Kullanıcı adı veya şifre yanlış. Henüz kurulum yapmadıysan İlk kurulum düğmesini kullan.';
+  return 'Giriş veya bulut bağlantısı başarısız. Mevcut yerel kayıtlar korunuyor; tekrar dene.';
+}
 async function loginCloud(e){
   e.preventDefault();if(authBusy||session)return;
-  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value,phrase=$('cloudPhrase').value;
-  if(phrase.length<16){authMessage('Bahçe şifreleme anahtarın en az 16 karakter olmalı.');return}
-  if(password===phrase){authMessage('Bahçe şifreleme anahtarın hesap parolandan farklı olmalı.');return}
-  authBusy=true;$('cloudLoginButton').disabled=true;$('cloudRegister').disabled=true;authMessage('Giriş yapılıyor ve kayıtlar açılıyor…');
-  try{
-    const r=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});setSession(r);
-    const opened=await openVault(phrase);
-    pending=await restoreJournal();data=applyPatch(opened,pending);shadow=clone(data);
-    $('cloudPassword').value='';$('cloudPhrase').value='';
-    $('cloudLogin').hidden=true;$('appShell').hidden=false;
-    $('unlockPanel').hidden=classes.every(c=>data.rosters[c]?.length);
-    authMessage('');lastActivity=Date.now();render();cloudStatus('☁ Bulut bağlantısı hazır','ok');
-    if(pending.length)scheduleCloud(50);
-  }catch(err){
-    session=null;vaultKey=null;vaultSalt='';pending=[];shadow=null;data=blank();
-    authMessage(err.message==='parola'?'Bahçe şifreleme anahtarı yanlış. Önceki kayıtlar değiştirilmedi.':err.code==='email_not_confirmed'?'Önce e-postana gelen doğrulama bağlantısına dokun, ardından tekrar giriş yap.':err.status===400||err.status===401?'Hesap parolanı ve e-posta adresini kontrol et. İlk kullanımda hesap oluşturmalısın.':'Giriş veya bulut bağlantısı başarısız. Mevcut yerel kayıtlar silinmedi; tekrar dene.');
-  }finally{authBusy=false;$('cloudLoginButton').disabled=false;$('cloudRegister').disabled=false}
+  const username=usernameValue(),password=$('cloudPassword').value;
+  if(username!==LOGIN_NAME){authMessage('Kullanıcı adını kontrol et.');return}
+  if(password.length<12||password.length>128){authMessage('Şifreni kontrol et. Şifre en az 12 karakter olmalı.');return}
+  setBusy(true);authMessage('Bahçe açılıyor…');
+  try{const proof=await authProof(password);await signInGarden(password,proof)}
+  catch(err){clearFailedAuth();authMessage(loginError(err))}
+  finally{setBusy(false)}
 }
-async function registerCloud(){
+function toggleSetup(){
   if(authBusy||session)return;
-  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;
-  if(!$('cloudEmail').checkValidity()||password.length<10){authMessage('Geçerli bir e-posta ve en az 10 karakterlik hesap parolası gir.');return}
-  authBusy=true;$('cloudLoginButton').disabled=true;$('cloudRegister').disabled=true;authMessage('Hesap oluşturuluyor…');
-  try{
-    const redirect=location.origin+location.pathname;
-    const r=await api('/auth/v1/signup?redirect_to='+encodeURIComponent(redirect),{method:'POST',body:{email,password}});
-    authMessage(r?.access_token?'Hesap oluşturuldu. Bahçe şifreleme anahtarını yazıp Giriş yap düğmesine bas.':'E-postanı kontrol et ve doğrulama bağlantısını aç. Sonra bu sayfaya dönerek aynı hesapla giriş yap.');
-  }catch(err){authMessage(err.status===429?'E-posta gönderim sınırına ulaşıldı. Birkaç dakika sonra tekrar dene.':'Hesap oluşturulamadı. Bilgileri kontrol et veya daha önce kaydolduysan giriş yap.')}
-  finally{authBusy=false;$('cloudLoginButton').disabled=false;$('cloudRegister').disabled=false}
+  const open=$('cloudSetup').hidden;
+  $('cloudSetup').hidden=!open;$('cloudRegister').textContent=open?'Kurulumu kapat':'İlk kurulum';
+  $('cloudPassword').autocomplete=open?'new-password':'current-password';
+  if(open){$('cloudPassword').focus();authMessage('İlk kurulum yalnızca bir kez gerekli.')}
+  else{$('cloudSetupCode').value='';$('cloudConfirm').value='';authMessage('')}
 }
-$('cloudForm').onsubmit=loginCloud;
-$('cloudRegister').onclick=registerCloud;
+async function activateGarden(){
+  if(authBusy||session)return;
+  const password=$('cloudPassword').value,code=$('cloudSetupCode').value.trim();
+  if(usernameValue()!==LOGIN_NAME){authMessage('Kullanıcı adını kontrol et.');return}
+  if(!safePassword(password)){authMessage('En az 12 karakterli, tahmin edilmesi zor bir şifre belirle. Basit sayı dizileri ve kullanıcı adını kullanma.');return}
+  if(password!==$('cloudConfirm').value){authMessage('Yazdığın iki şifre aynı olmalı.');return}
+  if(!code){authMessage('Tek seferlik kurulum kodunu gir.');return}
+  setBusy(true);authMessage('Güvenli hesap oluşturuluyor…');
+  try{
+    const proof=await authProof(password);
+    await api(LOGIN_ENDPOINT,{method:'POST',body:{action:'setup',username:LOGIN_NAME,password_proof:proof,setup_code:code}});
+    authMessage('Hesap oluşturuldu. Bahçe açılıyor…');
+    await signInGarden(password,proof);
+  }catch(err){
+    clearFailedAuth();
+    authMessage(err.code==='invalid_setup_code'?'Kurulum kodu hatalı. Kodu kontrol et.':err.code==='setup_already_used'||err.status===409?'Kurulum daha önce tamamlanmış. İlk belirlediğin şifreyle giriş yap.':loginError(err));
+  }finally{setBusy(false)}
+}
+$('cloudForm').onsubmit=e=>{$('cloudSetup').hidden?loginCloud(e):(e.preventDefault(),activateGarden())};
+$('cloudRegister').onclick=toggleSetup;
+$('cloudActivate').onclick=activateGarden;
 $('cloudLogout').onclick=()=>logoutCloud(false);
 $('cloudRefresh').onclick=()=>syncCloud();
 addEventListener('online',()=>scheduleCloud(50));
@@ -364,10 +410,9 @@ setInterval(()=>{if(session){if(Date.now()-lastActivity>60*60*1000&&!busy&&!sync
 // Only migration code may read the old, device-only plaintext record. Keep it until a cloud write succeeds.
 data=blank();$('appShell').hidden=true;$('cloudLogin').hidden=false;
 if(legacyRaw)$('migrationHint').hidden=false;
-if(location.hash.includes('access_token=')||location.hash.includes('error=')){
-  window.history.replaceState(null,'',location.pathname+location.search);authMessage('E-posta doğrulama bağlantısından geldin. Şimdi hesabınla giriş yap.');
-}
+
 
 render();
 </script></body></html>
+
 
