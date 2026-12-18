@@ -39,15 +39,40 @@ main{max-width:1460px}section{border-radius:14px;box-shadow:0 3px 0 #ded8c8}
 @media(min-width:1100px){.garden{grid-template-columns:repeat(6,minmax(0,1fr))}}
 @media(min-width:1400px){.garden{grid-template-columns:repeat(7,minmax(0,1fr))}}
 @media(max-width:560px){.garden{grid-template-columns:repeat(2,minmax(0,1fr))}.garden .plant svg{height:105px}.garden .status button{font-size:11px;padding:6px}}
+
+[hidden]{display:none!important}
+#appShell{display:grid;gap:16px;min-width:0}
+#cloudLogin{max-width:760px;margin:0 auto;width:100%;box-sizing:border-box;padding:24px}
+#cloudLogin h2{margin:0 0 6px;color:#285b3e}
+#cloudLogin form{display:grid;gap:12px;margin-top:18px}
+#cloudLogin label{display:grid;gap:6px;font-weight:700}
+#cloudLogin .cloud-auth-buttons{display:flex;flex-wrap:wrap;gap:8px}
+#cloudLogin .cloud-note{background:#f3eddc;border:1px solid #e2d3b0;border-radius:12px;padding:10px 13px;color:#574934;font-size:14px}
+#cloudBar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center}
+#cloudStatus{font-weight:700;color:#465d4b}
+#cloudStatus[data-tone="ok"]{color:#286847}
+#cloudStatus[data-tone="bad"]{color:#9a4e25}
+#cloudStatus[data-tone="wait"]{color:#8a672a}
+#cloudBar .actions{margin:0}
 </style></head><body><header><div><div class="eyebrow">2026–2027 • OKUMA YOLCULUĞU</div><h1>🌱 Okuma Bahçem</h1><p>Her kitapla bir yaprak, her haftayla yeni bir başlangıç.</p></div></header><main>
-<section id="unlockPanel" hidden><h2>Bahçeni aç</h2><p>Üç sınıfın 58 kişilik hazır listesi şifreli olarak yüklendi. İlk kullanımda erişim kodunu gir; dosya yüklemene gerek yok.</p><form id="unlockForm"><label>Erişim kodu<input id="unlockCode" type="password" autocomplete="off" spellcheck="false" required></label><button id="unlockSubmit" type="submit" class="primary">Öğrencileri yükle</button></form><p id="unlockMessage" role="status" class="muted"></p><p class="muted">Liste ve ders kayıtları açıldıktan sonra bu tarayıcıda saklanır. Ortak cihazlarda başkalarının bu tarayıcıya erişimi olabileceğini unutma.</p></section>
+<section id="cloudLogin" aria-label="Öğretmen girişi"><h2>🌱 Bahçene giriş yap</h2><p>Bilgisayarında ve sınıfların akıllı tahtalarında aynı hesapla giriş yap. Bitkilerin gelişimi tüm cihazlarda eşitlensin.</p>
+<p class="cloud-note" id="migrationHint" hidden>Bu cihazda daha önce kaydedilmiş dersler var. Giriş yaptığında mevcut kayıtların güvenli biçimde bulutla birleştirilecek; JSON yüklemene gerek yok.</p>
+<form id="cloudForm">
+<label>E-posta adresi<input id="cloudEmail" type="email" autocomplete="username" placeholder="E-posta adresin" required></label>
+<label>Hesap parolası<input id="cloudPassword" type="password" autocomplete="current-password" placeholder="Hesap parolan" required></label>
+<label>Bahçe şifreleme anahtarı<input id="cloudPhrase" type="password" autocomplete="off" spellcheck="false" placeholder="En az 16 karakter, hesap parolandan farklı" required minlength="16"></label>
+<p class="muted">İlk kullanımda hesap oluştur. Kayıtları şifrelemek için en az 16 karakterli, başkalarının tahmin edemeyeceği ayrı bir anahtar belirle. Her cihazda aynı anahtarı gir; unutursan bulut kayıtları açılamaz.</p>
+<div class="cloud-auth-buttons"><button id="cloudLoginButton" type="submit" class="primary">Bahçeme giriş yap</button><button id="cloudRegister" type="button">İlk kez hesap oluştur</button></div>
+</form><p id="cloudMessage" role="status" aria-live="polite" class="muted"></p></section>
+<div id="appShell" hidden><section id="cloudBar"><span id="cloudStatus" role="status" aria-live="polite">☁ Bulut bağlantısı hazır</span><div class="actions"><button id="cloudRefresh">↻ Şimdi eşitle</button><button id="cloudLogout">Çıkış yap</button></div></section>
+<section id="unlockPanel" hidden><h2>Bahçeni aç</h2><p>Üç sınıfın 58 kişilik hazır listesi şifreli olarak yüklendi. İlk kullanımda erişim kodunu gir; dosya yüklemene gerek yok.</p><form id="unlockForm"><label>Erişim kodu<input id="unlockCode" type="password" autocomplete="off" spellcheck="false" required></label><button id="unlockSubmit" type="submit" class="primary">Öğrencileri yükle</button></form><p id="unlockMessage" role="status" class="muted"></p><p class="muted">Liste ve ders kayıtları şifreli olarak hesabınla eşitlenir. Ortak cihazda dersten sonra Çıkış yap düğmesini kullan.</p></section>
 <section><div class="tabs" id="tabs"></div><div class="fields"><label>Okuma dersi tarihi<input type="date" id="date"></label><label class="book">Ayın kitabı<input id="book" placeholder="Kitabın adını yazın"></label><button id="saveBook" class="primary">Kitabı kaydet</button></div><p class="muted" id="monthLabel"></p><div class="stats" id="stats"></div><p id="notice" role="status" class="muted"></p></section>
 <section><div class="sectionhead"><h2 id="listTitle">Sınıf bahçesi</h2><div class="garden-toolbar"><button id="gardenView" aria-pressed="true">Bahçe</button><button id="listView" aria-pressed="false">Liste</button><select id="filter" aria-label="Durum filtresi" style="width:auto"><option value="all">Tümü</option><option value="yes">Getirdi</option><option value="no">Getirmedi</option><option value="absent">Devamsız</option><option value="none">İşaretlenmedi</option></select></div></div><div id="gardenSummary" class="garden-summary"></div><div class="actions"><button id="water" class="primary">💧 Bahçeyi sula</button><button id="full">⛶ Tam ekran</button><button id="sound" aria-pressed="false">🔇 Ses kapalı</button><button id="allYes">Tümünü getirdi işaretle</button><button id="clearDay">Bu tarihin işaretlerini temizle</button></div><div id="students" class="garden"></div><details class="legend"><summary>Bitkiler nasıl büyür?</summary><p>Kitap getirdi: +2 gelişim puanı, 1 bakım adımı. Getirmedi: büyüme puanı artmaz, bitki bir bakım adımı kaybeder. Devamsızlık ve boş kayıtlar etkisizdir. Her yeni kitap getirme kaydı bitkinin toparlanmasına yardımcı olur. Gelişim, seçili tarih dâhil geçmiş derslerden hesaplanır; yanlış işaret düzeltildiğinde bitki de düzelir. Çiçeklenen bitkiler yıl boyunca gelişim puanı toplamaya devam eder.</p></details><p class="muted">İşaretler otomatik kaydedilir. Herkesi işaretledikten sonra Bahçeyi Sula düğmesine basın. Aynı ders yeniden sulandığında ek puan verilmez.</p></section>
 <section><div class="sectionhead"><h2>Geçmiş dersler</h2><button id="csv">Excel uyumlu CSV indir</button></div><p class="muted">Seçili sınıfın kayıtları; tarihe dokunarak düzenleyin.</p><div class="scroll" id="history"></div></section>
 <section><h2>Aylık öğrenci istatistikleri</h2><p class="muted">Kitap getirme oranı = getirdi / (getirdi + getirmedi). Devamsız ve işaretsiz kayıtlar hariçtir.</p><div class="scroll" id="report"></div></section>
-<section><details id="settings"><summary>Öğrenci listesi ve yedekleme</summary><p class="muted">Öğrenci bilgileri ve kayıtlar yalnızca bu tarayıcıda tutulur. Hazır sınıf listeleri GitHub üzerinde şifreli tutulur. Ortak cihazlarda kullanmayın. Tarayıcı verileri silinirse kayıtlar kaybolabilir; düzenli yedek alın.</p><div class="actions"><button id="unlockOpen" class="primary">Hazır sınıf listelerini yükle</button><button id="importBtn">Liste / yedek yükle</button><button id="backup">Tüm verileri yedekle</button><input type="file" id="file" accept=".json,application/json" hidden></div><p>Seçili sınıfın listesi (her satıra numara ve ad soyad, arada noktalı virgül):</p><textarea id="roster" aria-label="Öğrenci listesi"></textarea><button id="saveRoster">Listeyi kaydet</button></details></section></main>
+<section><details id="settings"><summary>Öğrenci listesi ve yedekleme</summary><p class="muted">Öğrenci listeleri ve kayıtları hesapla ilişkilendirilmiş, şifreli bir bulut kasasında saklanır. Ortak cihazlarda işin bittiğinde çıkış yap. İstersen ayrıca yedek indirebilirsin.</p><div class="actions"><button id="unlockOpen" class="primary">Hazır sınıf listelerini yükle</button><button id="importBtn">Liste / yedek yükle</button><button id="backup">Tüm verileri yedekle</button><input type="file" id="file" accept=".json,application/json" hidden></div><p>Seçili sınıfın listesi (her satıra numara ve ad soyad, arada noktalı virgül):</p><textarea id="roster" aria-label="Öğrenci listesi"></textarea><button id="saveRoster">Listeyi kaydet</button></details></section></div></main>
 <script>
-'use strict';const classes=['5-A','6-C','7-B'],key='okumaBahcemV2';const $=id=>document.getElementById(id);const blank=()=>({version:1,rosters:Object.fromEntries(classes.map(c=>[c,[]])),books:{"5-A|2026-12":"Vahşi Robot","6-C|2026-12":"Eliott ve Gizemli Kütüphane","7-B|2026-12":"Seçme Hikâyeler – Sait Faik Abasıyanık"},records:{}});let data=blank(),cls=classes[0],view='garden';try{const s=localStorage.getItem(key);if(s)data=JSON.parse(s)}catch(e){}const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};$('date').value=today();const date=()=>$('date').value||today(),month=()=>date().slice(0,7),bookKey=()=>cls+'|'+month(),dayKey=()=>cls+'|'+date(),roster=()=>data.rosters[cls]||[],marks=()=>data.records[dayKey()]?.marks||{},labels={yes:'Getirdi',no:'Getirmedi',absent:'Devamsız',none:'İşaretlenmedi'};const el=(tag,txt,cl)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cl)n.className=cl;return n};function save(msg='Kaydedildi.'){try{localStorage.setItem(key,JSON.stringify(data));$('notice').textContent=msg}catch(e){$('notice').textContent='Tarayıcı kaydı başarısız. Yedek alın.'}}function count(m,r=roster()){let a={yes:0,no:0,absent:0,none:0};r.forEach(s=>a[m[s.id]||'none']++);return a}function render(){ $('tabs').replaceChildren(...classes.map(c=>{let b=el('button',c,'tab'+(c===cls?' active':''));b.onclick=()=>{cls=c;render()};return b}));$('book').value=data.books[bookKey()]||'';$('monthLabel').textContent=new Intl.DateTimeFormat('tr-TR',{month:'long',year:'numeric'}).format(new Date(date()+'T12:00:00'))+' · '+cls;$('listTitle').textContent=cls+' · '+roster().length+' öğrenci';$('roster').value=roster().map(s=>s.id+'; '+s.name).join('\n');draw();}function plantState(id,excludeToday=false){let xp=0,care=3,yes=0,no=0;const past=Object.entries(data.records).filter(([k,v])=>k.startsWith(cls+'|')&&k.split('|')[1]<=date()&&v.watered!==false&&(!excludeToday||k.split('|')[1]!==date())).sort((a,b)=>a[0].localeCompare(b[0]));for(const [,v] of past){const mark=v.marks[id];if(mark==='yes'){xp+=2;yes++;care=Math.min(3,care+1)}else if(mark==='no'){no++;care=Math.max(0,care-1)}}return {xp,care,yes,no,stage:xp===0?0:xp<4?1:xp<8?2:xp<14?3:xp<22?4:5}}const stages=['Tohum','İlk filiz','Yeşeren filiz','Fidan','Tomurcuk','Çiçekli bitki'];const goals=[2,4,8,14,22,22];function plantGraphic(p,studentName=''){const d=el('div',undefined,'plant');let droop=p.care===0?15:p.care===1?8:0;let leaf=p.care===0?'#a8a26b':p.care===1?'#9eac69':'#5b9b61',dark=p.care===0?'#938851':p.care===1?'#839759':'#3c784b';let top=96-p.stage*12+droop;let art='<svg viewBox="0 0 180 150" role="img" aria-label="Bitki gelişim görseli"><circle cx="145" cy="25" r="15" fill="#f7d98e" opacity=".7"/><path d="M0 127 Q40 115 90 128 T180 124 V150 H0Z" fill="#d2e3cb"/><ellipse cx="90" cy="137" rx="40" ry="5" fill="#bccdb5"/>';if(p.stage){art+=`<path d="M90 111 Q${90+droop} 76 90 ${top}" fill="none" stroke="${dark}" stroke-width="4.5" stroke-linecap="round"/>`;for(let i=0;i<p.stage+1;i++){let y=105-i*10,side=i%2===0?-1:1;let x=90+side*(20+i*3);art+=`<path d="M90 ${y} Q${x} ${y-25+droop} ${x+side*9} ${y-12+droop} Q${x+side*5} ${y+5+droop} 90 ${y}" fill="${i%2?dark:leaf}"/>`}if(p.stage>=4){let flowers=p.stage===5?[[90,top],[64,top+21],[115,top+25]]:[[90,top]];for(let [x,y] of flowers){if(p.stage===5){art+=`<path d="M90 ${y+27} Q${x} ${y+15} ${x} ${y}" fill="none" stroke="${dark}" stroke-width="2.5"/>`;for(let a of [0,72,144,216,288])art+=`<ellipse cx="${x}" cy="${y-8}" rx="6" ry="9" fill="${p.care<2?'#cfb77f':'#e8b55d'}" transform="rotate(${a} ${x} ${y})"/>`;art+=`<circle cx="${x}" cy="${y}" r="5" fill="#b77b36"/>`}else art+=`<ellipse cx="${x}" cy="${y}" rx="6" ry="9" fill="#dfa07f"/>`}}}art+='<path d="M59 112 L66 135 Q90 142 114 135 L121 112Z" fill="#bb7958"/><path d="M59 113 L66 135 Q77 139 82 138 L77 113Z" fill="#cf946d"/><ellipse cx="90" cy="112" rx="33" ry="7" fill="#9b674d"/><ellipse cx="90" cy="111" rx="27" ry="4.5" fill="#725340"/>';if(!p.stage)art+='<ellipse cx="90" cy="110" rx="6" ry="3" fill="#d7b57a" transform="rotate(-25 90 110)"/>';art+='</svg>';d.innerHTML=art;if(studentName){const label=document.createElementNS('http://www.w3.org/2000/svg','text');label.setAttribute('x','90');label.setAttribute('y','128');label.setAttribute('text-anchor','middle');label.setAttribute('font-size','8');label.setAttribute('font-weight','700');label.setAttribute('fill','#fff8eb');if(studentName.length>12){label.setAttribute('textLength','53');label.setAttribute('lengthAdjust','spacingAndGlyphs')}label.textContent=studentName;d.querySelector('svg').append(label)}d.append(el('span',stages[p.stage],'stage'));return d}function plantMeta(p){let wrap=el('div');let meta=el('div',undefined,'garden-meta');meta.append(el('span',p.xp+' gelişim puanı'),el('span',p.care<2?'Bakım bekliyor':'Canlı'));let bar=el('div',undefined,'progress'),fill=el('span');fill.style.width=Math.min(100,100*p.xp/goals[p.stage])+'%';bar.append(fill);wrap.append(meta,bar);return wrap}function setView(v){view=v;$('students').className=v;$('gardenView').setAttribute('aria-pressed',String(v==='garden'));$('listView').setAttribute('aria-pressed',String(v==='list'));draw()}$('gardenView').onclick=()=>setView('garden');$('listView').onclick=()=>setView('list');function draw(){let m=marks(),r=roster(),a=count(m);$('stats').replaceChildren(...Object.keys(a).map(k=>{let d=el('div',undefined,'stat');d.append(el('strong',String(a[k]),k),el('span',labels[k]));return d}));$('water').disabled=!r.length||a.none>0;$('water').textContent=data.records[dayKey()]?.watered?'↻ Sulamayı tekrar göster':'💧 Bahçeyi sula ('+(r.length-a.none)+'/'+r.length+')';let ps=r.map(s=>plantState(s.id));$('gardenSummary').textContent='🌿 '+r.length+' bitki · '+ps.filter(p=>p.stage===5).length+' çiçeklenen bitki · '+ps.reduce((a,p)=>a+p.yes,0)+' toplam kitap getirme kaydı';let rows=r.filter(s=>$('filter').value==='all'||(m[s.id]||'none')===$('filter').value).map(s=>{let row=el('div',undefined,'student'),name=el('div',undefined,'identity'),btns=el('div',undefined,'status');let p=plantState(s.id);name.append(el('b',s.name),el('small','No: '+s.id+' · '+stages[p.stage]),plantMeta(p));for(let k of ['yes','no','absent']){let b=el('button',labels[k],k+(m[s.id]===k?' selected':''));b.setAttribute('aria-pressed',String(m[s.id]===k));b.onclick=()=>{let rec=record();if(rec.marks[s.id]===k)delete rec.marks[s.id];else rec.marks[s.id]=k;rec.watered=false;save();draw()};btns.append(b)}row.append(plantGraphic(p,s.name),name,btns);return row});$('students').replaceChildren(...(rows.length?rows:[el('p',r.length?'Bu filtrede öğrenci yok.':'Hazır öğrenci listelerini açmak için yukarıdaki erişim kodunu girin.','muted')]));history();report()}function record(){return data.records[dayKey()]??=( {book:data.books[bookKey()]||'',marks:{},watered:false} )}function entries(){return Object.entries(data.records).filter(([k,v])=>k.startsWith(cls+'|')&&Object.keys(v.marks).length).sort((a,b)=>b[0].localeCompare(a[0]))}function table(head,rows){let t=el('table'),h=el('thead'),tr=el('tr');head.forEach(s=>tr.append(el('th',s)));h.append(tr);t.append(h);let body=el('tbody');rows.forEach(row=>{let tr=el('tr');row.forEach(v=>{let td=el('td');if(v instanceof Node)td.append(v);else td.textContent=v;tr.append(td)});body.append(tr)});t.append(body);return t}function history(){let e=entries();$('history').replaceChildren(e.length?table(['Tarih','Kitap','Getirdi','Getirmedi','Devamsız'],e.map(([k,v])=>{let d=k.split('|')[1],b=el('button',d.split('-').reverse().join('.'));b.onclick=()=>{$('date').value=d;render();window.scrollTo({top:0,behavior:'smooth'})};let a=count(v.marks);return [b,v.book||'—',a.yes,a.no,a.absent]})):el('p','Henüz kayıt yok.','muted'))}function report(){let e=entries().filter(([k])=>k.split('|')[1].startsWith(month()));$('report').replaceChildren(roster().length?table(['No','Öğrenci','Getirdi','Getirmedi','Devamsız','Oran'],roster().map(s=>{let a={yes:0,no:0,absent:0};for(let [,v] of e){let k=v.marks[s.id];if(k in a)a[k]++}return [s.id,s.name,a.yes,a.no,a.absent,a.yes+a.no?'%'+Math.round(100*a.yes/(a.yes+a.no)):'—']})):el('p','Liste yüklenmedi.','muted'))}function download(name,content,type){let a=el('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}$('date').onchange=render;$('filter').onchange=draw;$('saveBook').onclick=()=>{data.books[bookKey()]=$('book').value.trim();if(data.records[dayKey()])data.records[dayKey()].book=data.books[bookKey()];save('Ayın kitabı kaydedildi.');render()};$('allYes').onclick=()=>{if(!roster().length)return;if(!confirm('Bu sınıfta tüm öğrenciler getirdi olarak işaretlensin mi? Mevcut işaretler değişir.'))return;let rec=record();roster().forEach(s=>rec.marks[s.id]='yes');rec.watered=false;save();draw()};$('clearDay').onclick=()=>{if(confirm('Seçili tarih ve sınıfın tüm işaretleri silinsin mi?')){delete data.records[dayKey()];save();draw()}};$('saveRoster').onclick=()=>{let r=$('roster').value.split('\n').filter(x=>x.trim()).map(x=>{let i=x.indexOf(';');return {id:x.slice(0,i).trim(),name:x.slice(i+1).trim()}});if(r.some(s=>!/^\d+$/.test(s.id)||!s.name)||new Set(r.map(s=>s.id)).size!==r.length){alert('Her satırda benzersiz bir öğrenci numarası ve ad soyad olmalıdır.');return}data.rosters[cls]=r;save('Öğrenci listesi kaydedildi.');render()};$('backup').onclick=()=>download('okuma-takip-yedek-'+today()+'.json',JSON.stringify(data,null,2),'application/json');$('importBtn').onclick=()=>$('file').click();$('file').onchange=async()=>{try{let d=JSON.parse(await $('file').files[0].text());if(d.version!==1||!d.rosters||!d.books||!d.records||!classes.every(c=>Array.isArray(d.rosters[c])&&d.rosters[c].every(s=>typeof s.id==='string'&&/^\d+$/.test(s.id)&&typeof s.name==='string'&&s.name)&&new Set(d.rosters[c].map(s=>s.id)).size===d.rosters[c].length))throw Error();for(let v of Object.values(d.records)){if(!v||typeof v.book!=='string'||!v.marks||Object.values(v.marks).some(k=>!['yes','no','absent'].includes(k)))throw Error()}if(!confirm('Yüklenen dosya mevcut listelerin ve kayıtların yerine geçecek. Devam edilsin mi?'))return;data=d;save('Dosya yüklendi.');render()}catch(e){alert('Geçerli bir okuma takip JSON dosyası seçin.')}finally{$('file').value=''}};$('csv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';let rows=[['Sınıf','Tarih','Kitap','Numara','Öğrenci','Durum']];for(let [k,v] of entries())for(let s of roster())rows.push([cls,k.split('|')[1],v.book,s.id,s.name,labels[v.marks[s.id]||'none']]);download('okuma-takip-'+cls+'.csv','\uFEFF'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8')};
+'use strict';const classes=['5-A','6-C','7-B'],key='okumaBahcemV2';const $=id=>document.getElementById(id);const blank=()=>({version:1,rosters:Object.fromEntries(classes.map(c=>[c,[]])),books:{"5-A|2026-12":"Vahşi Robot","6-C|2026-12":"Eliott ve Gizemli Kütüphane","7-B|2026-12":"Seçme Hikâyeler – Sait Faik Abasıyanık"},records:{}});let data=blank(),cls=classes[0],view='garden';try{const s=localStorage.getItem(key);if(s)data=JSON.parse(s)}catch(e){}const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};$('date').value=today();const date=()=>$('date').value||today(),month=()=>date().slice(0,7),bookKey=()=>cls+'|'+month(),dayKey=()=>cls+'|'+date(),roster=()=>data.rosters[cls]||[],marks=()=>data.records[dayKey()]?.marks||{},labels={yes:'Getirdi',no:'Getirmedi',absent:'Devamsız',none:'İşaretlenmedi'};const el=(tag,txt,cl)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cl)n.className=cl;return n};function save(msg='Kaydedildi.'){cloudSave(msg)}function count(m,r=roster()){let a={yes:0,no:0,absent:0,none:0};r.forEach(s=>a[m[s.id]||'none']++);return a}function render(){ $('tabs').replaceChildren(...classes.map(c=>{let b=el('button',c,'tab'+(c===cls?' active':''));b.onclick=()=>{cls=c;render()};return b}));$('book').value=data.books[bookKey()]||'';$('monthLabel').textContent=new Intl.DateTimeFormat('tr-TR',{month:'long',year:'numeric'}).format(new Date(date()+'T12:00:00'))+' · '+cls;$('listTitle').textContent=cls+' · '+roster().length+' öğrenci';$('roster').value=roster().map(s=>s.id+'; '+s.name).join('\n');draw();}function plantState(id,excludeToday=false){let xp=0,care=3,yes=0,no=0;const past=Object.entries(data.records).filter(([k,v])=>k.startsWith(cls+'|')&&k.split('|')[1]<=date()&&v.watered!==false&&(!excludeToday||k.split('|')[1]!==date())).sort((a,b)=>a[0].localeCompare(b[0]));for(const [,v] of past){const mark=v.marks[id];if(mark==='yes'){xp+=2;yes++;care=Math.min(3,care+1)}else if(mark==='no'){no++;care=Math.max(0,care-1)}}return {xp,care,yes,no,stage:xp===0?0:xp<4?1:xp<8?2:xp<14?3:xp<22?4:5}}const stages=['Tohum','İlk filiz','Yeşeren filiz','Fidan','Tomurcuk','Çiçekli bitki'];const goals=[2,4,8,14,22,22];function plantGraphic(p,studentName=''){const d=el('div',undefined,'plant');let droop=p.care===0?15:p.care===1?8:0;let leaf=p.care===0?'#a8a26b':p.care===1?'#9eac69':'#5b9b61',dark=p.care===0?'#938851':p.care===1?'#839759':'#3c784b';let top=96-p.stage*12+droop;let art='<svg viewBox="0 0 180 150" role="img" aria-label="Bitki gelişim görseli"><circle cx="145" cy="25" r="15" fill="#f7d98e" opacity=".7"/><path d="M0 127 Q40 115 90 128 T180 124 V150 H0Z" fill="#d2e3cb"/><ellipse cx="90" cy="137" rx="40" ry="5" fill="#bccdb5"/>';if(p.stage){art+=`<path d="M90 111 Q${90+droop} 76 90 ${top}" fill="none" stroke="${dark}" stroke-width="4.5" stroke-linecap="round"/>`;for(let i=0;i<p.stage+1;i++){let y=105-i*10,side=i%2===0?-1:1;let x=90+side*(20+i*3);art+=`<path d="M90 ${y} Q${x} ${y-25+droop} ${x+side*9} ${y-12+droop} Q${x+side*5} ${y+5+droop} 90 ${y}" fill="${i%2?dark:leaf}"/>`}if(p.stage>=4){let flowers=p.stage===5?[[90,top],[64,top+21],[115,top+25]]:[[90,top]];for(let [x,y] of flowers){if(p.stage===5){art+=`<path d="M90 ${y+27} Q${x} ${y+15} ${x} ${y}" fill="none" stroke="${dark}" stroke-width="2.5"/>`;for(let a of [0,72,144,216,288])art+=`<ellipse cx="${x}" cy="${y-8}" rx="6" ry="9" fill="${p.care<2?'#cfb77f':'#e8b55d'}" transform="rotate(${a} ${x} ${y})"/>`;art+=`<circle cx="${x}" cy="${y}" r="5" fill="#b77b36"/>`}else art+=`<ellipse cx="${x}" cy="${y}" rx="6" ry="9" fill="#dfa07f"/>`}}}art+='<path d="M59 112 L66 135 Q90 142 114 135 L121 112Z" fill="#bb7958"/><path d="M59 113 L66 135 Q77 139 82 138 L77 113Z" fill="#cf946d"/><ellipse cx="90" cy="112" rx="33" ry="7" fill="#9b674d"/><ellipse cx="90" cy="111" rx="27" ry="4.5" fill="#725340"/>';if(!p.stage)art+='<ellipse cx="90" cy="110" rx="6" ry="3" fill="#d7b57a" transform="rotate(-25 90 110)"/>';art+='</svg>';d.innerHTML=art;if(studentName){const label=document.createElementNS('http://www.w3.org/2000/svg','text');label.setAttribute('x','90');label.setAttribute('y','128');label.setAttribute('text-anchor','middle');label.setAttribute('font-size','8');label.setAttribute('font-weight','700');label.setAttribute('fill','#fff8eb');if(studentName.length>12){label.setAttribute('textLength','53');label.setAttribute('lengthAdjust','spacingAndGlyphs')}label.textContent=studentName;d.querySelector('svg').append(label)}d.append(el('span',stages[p.stage],'stage'));return d}function plantMeta(p){let wrap=el('div');let meta=el('div',undefined,'garden-meta');meta.append(el('span',p.xp+' gelişim puanı'),el('span',p.care<2?'Bakım bekliyor':'Canlı'));let bar=el('div',undefined,'progress'),fill=el('span');fill.style.width=Math.min(100,100*p.xp/goals[p.stage])+'%';bar.append(fill);wrap.append(meta,bar);return wrap}function setView(v){view=v;$('students').className=v;$('gardenView').setAttribute('aria-pressed',String(v==='garden'));$('listView').setAttribute('aria-pressed',String(v==='list'));draw()}$('gardenView').onclick=()=>setView('garden');$('listView').onclick=()=>setView('list');function draw(){let m=marks(),r=roster(),a=count(m);$('stats').replaceChildren(...Object.keys(a).map(k=>{let d=el('div',undefined,'stat');d.append(el('strong',String(a[k]),k),el('span',labels[k]));return d}));$('water').disabled=!r.length||a.none>0;$('water').textContent=data.records[dayKey()]?.watered?'↻ Sulamayı tekrar göster':'💧 Bahçeyi sula ('+(r.length-a.none)+'/'+r.length+')';let ps=r.map(s=>plantState(s.id));$('gardenSummary').textContent='🌿 '+r.length+' bitki · '+ps.filter(p=>p.stage===5).length+' çiçeklenen bitki · '+ps.reduce((a,p)=>a+p.yes,0)+' toplam kitap getirme kaydı';let rows=r.filter(s=>$('filter').value==='all'||(m[s.id]||'none')===$('filter').value).map(s=>{let row=el('div',undefined,'student'),name=el('div',undefined,'identity'),btns=el('div',undefined,'status');let p=plantState(s.id);name.append(el('b',s.name),el('small','No: '+s.id+' · '+stages[p.stage]),plantMeta(p));for(let k of ['yes','no','absent']){let b=el('button',labels[k],k+(m[s.id]===k?' selected':''));b.setAttribute('aria-pressed',String(m[s.id]===k));b.onclick=()=>{let rec=record();if(rec.marks[s.id]===k)delete rec.marks[s.id];else rec.marks[s.id]=k;rec.watered=false;save();draw()};btns.append(b)}row.append(plantGraphic(p,s.name),name,btns);return row});$('students').replaceChildren(...(rows.length?rows:[el('p',r.length?'Bu filtrede öğrenci yok.':'Hazır öğrenci listelerini açmak için yukarıdaki erişim kodunu girin.','muted')]));drawHistory();report()}function record(){return data.records[dayKey()]??=( {book:data.books[bookKey()]||'',marks:{},watered:false} )}function entries(){return Object.entries(data.records).filter(([k,v])=>k.startsWith(cls+'|')&&Object.keys(v.marks).length).sort((a,b)=>b[0].localeCompare(a[0]))}function table(head,rows){let t=el('table'),h=el('thead'),tr=el('tr');head.forEach(s=>tr.append(el('th',s)));h.append(tr);t.append(h);let body=el('tbody');rows.forEach(row=>{let tr=el('tr');row.forEach(v=>{let td=el('td');if(v instanceof Node)td.append(v);else td.textContent=v;tr.append(td)});body.append(tr)});t.append(body);return t}function drawHistory(){let e=entries();$('history').replaceChildren(e.length?table(['Tarih','Kitap','Getirdi','Getirmedi','Devamsız'],e.map(([k,v])=>{let d=k.split('|')[1],b=el('button',d.split('-').reverse().join('.'));b.onclick=()=>{$('date').value=d;render();window.scrollTo({top:0,behavior:'smooth'})};let a=count(v.marks);return [b,v.book||'—',a.yes,a.no,a.absent]})):el('p','Henüz kayıt yok.','muted'))}function report(){let e=entries().filter(([k])=>k.split('|')[1].startsWith(month()));$('report').replaceChildren(roster().length?table(['No','Öğrenci','Getirdi','Getirmedi','Devamsız','Oran'],roster().map(s=>{let a={yes:0,no:0,absent:0};for(let [,v] of e){let k=v.marks[s.id];if(k in a)a[k]++}return [s.id,s.name,a.yes,a.no,a.absent,a.yes+a.no?'%'+Math.round(100*a.yes/(a.yes+a.no)):'—']})):el('p','Liste yüklenmedi.','muted'))}function download(name,content,type){let a=el('a');a.href=URL.createObjectURL(new Blob([content],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}$('date').onchange=render;$('filter').onchange=draw;$('saveBook').onclick=()=>{data.books[bookKey()]=$('book').value.trim();if(data.records[dayKey()])data.records[dayKey()].book=data.books[bookKey()];save('Ayın kitabı kaydedildi.');render()};$('allYes').onclick=()=>{if(!roster().length)return;if(!confirm('Bu sınıfta tüm öğrenciler getirdi olarak işaretlensin mi? Mevcut işaretler değişir.'))return;let rec=record();roster().forEach(s=>rec.marks[s.id]='yes');rec.watered=false;save();draw()};$('clearDay').onclick=()=>{if(confirm('Seçili tarih ve sınıfın tüm işaretleri silinsin mi?')){delete data.records[dayKey()];save();draw()}};$('saveRoster').onclick=()=>{let r=$('roster').value.split('\n').filter(x=>x.trim()).map(x=>{let i=x.indexOf(';');return {id:x.slice(0,i).trim(),name:x.slice(i+1).trim()}});if(r.some(s=>!/^\d+$/.test(s.id)||!s.name)||new Set(r.map(s=>s.id)).size!==r.length){alert('Her satırda benzersiz bir öğrenci numarası ve ad soyad olmalıdır.');return}data.rosters[cls]=r;save('Öğrenci listesi kaydedildi.');render()};$('backup').onclick=()=>download('okuma-takip-yedek-'+today()+'.json',JSON.stringify(data,null,2),'application/json');$('importBtn').onclick=()=>$('file').click();$('file').onchange=async()=>{try{let d=JSON.parse(await $('file').files[0].text());if(d.version!==1||!d.rosters||!d.books||!d.records||!classes.every(c=>Array.isArray(d.rosters[c])&&d.rosters[c].every(s=>typeof s.id==='string'&&/^\d+$/.test(s.id)&&typeof s.name==='string'&&s.name)&&new Set(d.rosters[c].map(s=>s.id)).size===d.rosters[c].length))throw Error();for(let v of Object.values(d.records)){if(!v||typeof v.book!=='string'||!v.marks||Object.values(v.marks).some(k=>!['yes','no','absent'].includes(k)))throw Error()}if(!confirm('Yüklenen dosya mevcut listelerin ve kayıtların yerine geçecek. Devam edilsin mi?'))return;data=d;save('Dosya yüklendi.');render()}catch(e){alert('Geçerli bir okuma takip JSON dosyası seçin.')}finally{$('file').value=''}};$('csv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';let rows=[['Sınıf','Tarih','Kitap','Numara','Öğrenci','Durum']];for(let [k,v] of entries())for(let s of roster())rows.push([cls,k.split('|')[1],v.book,s.id,s.name,labels[v.marks[s.id]||'none']]);download('okuma-takip-'+cls+'.csv','\uFEFF'+rows.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8')};
 let soundOn=false,busy=false,audio=null;
 $('sound').onclick=()=>{soundOn=!soundOn;$('sound').textContent=soundOn?'🔊 Ses açık':'🔇 Ses kapalı';$('sound').setAttribute('aria-pressed',String(soundOn));if(soundOn)try{audio??=new (window.AudioContext||window.webkitAudioContext)();audio.resume()}catch(e){soundOn=false;$('sound').textContent='🔇 Ses kullanılamıyor'}};
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('notice').textContent='Tam ekran desteklenmiyor.'}};
@@ -77,6 +102,272 @@ $('unlockForm').onsubmit=async e=>{
  }catch(err){message.textContent='Erişim kodu yanlış veya tarayıcı şifreli açmayı desteklemiyor. Tekrar deneyin.';field.focus()}
  finally{button.disabled=false}
 };
-if(!classes.every(c=>data.rosters[c]?.length))$('unlockPanel').hidden=false;
+/* Okuma Bahçem: account-scoped, client-encrypted vault. No student data or secrets in URLs. */
+const CLOUD_URL="https://eijxawypbhlnimkvvyws.supabase.co", CLOUD_KEY="sb_publishable_2YiabxHMASGUlGswdL5orQ_JPZzL_FD";
+const vaultPath='/rest/v1/okuma_bahcem_vault';
+const clone=x=>JSON.parse(JSON.stringify(x));
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const owns=(x,k)=>Object.prototype.hasOwnProperty.call(x,k);
+const validKey=(field,k)=>field==='rosters'?classes.includes(k):field==='books'?/^(5-A|6-C|7-B)\|\d{4}-\d{2}$/.test(k):/^(5-A|6-C|7-B)\|\d{4}-\d{2}-\d{2}$/.test(k);
+const utf8=new TextEncoder(),decoder=new TextDecoder();
+const encode64=bytes=>{let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode(...bytes.subarray(i,i+8192));return btoa(s)};
+const random64=n=>encode64(crypto.getRandomValues(new Uint8Array(n)));
+async function deriveVaultKey(phrase,salt){
+  const base=await crypto.subtle.importKey('raw',utf8.encode(phrase),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:bytes64(salt),iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+let session=null,vaultKey=null,vaultSalt='',shadow=null,pending=[],syncing=false,authBusy=false,journalTail=Promise.resolve(),syncTimer=0,retryTimer=0,lastActivity=Date.now();
+let legacyRaw=null;
+try{legacyRaw=localStorage.getItem(key)}catch{}
+const journalKey=()=>key+'EncryptedPending:'+session.user.id;
+function cloudStatus(msg,tone='neutral'){const tag=$('cloudStatus');tag.textContent=msg;tag.dataset.tone=tone}
+function authMessage(msg){$('cloudMessage').textContent=msg}
+function validVault(d){return d&&d.version===1&&d.records&&d.books&&d.rosters&&classes.every(c=>Array.isArray(d.rosters[c])&&d.rosters[c].every(s=>typeof s.id==='string'&&/^\d+$/.test(s.id)&&typeof s.name==='string'))}
+function makePatch(old,next){
+  const ops=[];
+  for(const field of ['rosters','books','records']){
+    const a=old[field]||{},b=next[field]||{};
+    for(const k of new Set([...Object.keys(a),...Object.keys(b)])){
+      if(!validKey(field,k)||same(a[k],b[k]))continue;
+      if(!owns(b,k)){ops.push({field,k,del:true});continue}
+      if(field!=='records'){ops.push({field,k,value:clone(b[k])});continue}
+      const prev=a[k]||{marks:{}},v=b[k],changes={};
+      for(const id of new Set([...Object.keys(prev.marks||{}),...Object.keys(v.marks||{})])){
+        if(!/^\d+$/.test(id))continue;
+        if(prev.marks?.[id]!==v.marks?.[id])changes[id]=v.marks?.[id]??null;
+      }
+      const op={field,k,marks:changes};
+      if(!owns(a,k)||prev.book!==v.book)op.book=v.book||'';
+      if(!owns(a,k)||prev.watered!==v.watered||Object.keys(changes).length)op.watered=v.watered!==false;
+      ops.push(op);
+    }
+  }
+  return ops;
+}
+function applyPatch(base,ops){
+  const out=clone(base);
+  for(const op of ops){
+    if(!['rosters','books','records'].includes(op.field)||!validKey(op.field,op.k))continue;
+    const target=out[op.field];
+    if(op.del){delete target[op.k];continue}
+    if(op.field!=='records'){target[op.k]=clone(op.value);continue}
+    const rec=target[op.k]??={book:'',marks:{},watered:false};
+    for(const [id,value] of Object.entries(op.marks||{})){
+      if(!/^\d+$/.test(id))continue;
+      if(value===null)delete rec.marks[id];else if(['yes','no','absent'].includes(value))rec.marks[id]=value;
+    }
+    if(owns(op,'book'))rec.book=op.book;
+    if(owns(op,'watered'))rec.watered=op.watered;
+  }
+  return out;
+}
+function mergeLegacy(remote,legacy){
+  const result=clone(remote);
+  if(!validVault(legacy))return result;
+  for(const c of classes){if(!result.rosters[c].length&&legacy.rosters[c].length)result.rosters[c]=clone(legacy.rosters[c])}
+  const defaults=blank().books;
+  for(const [k,v] of Object.entries(legacy.books)){
+    if(validKey('books',k)&&typeof v==='string'&&(!owns(result.books,k)||(result.books[k]===defaults[k]&&v!==defaults[k])))result.books[k]=v;
+  }
+  for(const [k,v] of Object.entries(legacy.records)){
+    if(!validKey('records',k)||!v||!v.marks||!Object.keys(v.marks).length)continue;
+    if(!result.records[k]){result.records[k]=clone(v);continue}
+    const existing=result.records[k],combined={...v.marks,...existing.marks};
+    const equalMarks=(a,b)=>Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(id=>a[id]===b[id]);
+    result.records[k]={book:existing.book||v.book||'',marks:combined,watered:(existing.watered!==false&&equalMarks(combined,existing.marks))||(v.watered!==false&&equalMarks(combined,v.marks))};
+  }
+  return result;
+}
+async function encryptValue(value,kind,keyToUse=vaultKey){
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const aad=utf8.encode('okuma-bahcem-v1:'+session.user.id+':'+kind);
+  const encrypted=await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:aad},keyToUse,utf8.encode(JSON.stringify(value)));
+  return {iv:encode64(iv),ciphertext:encode64(new Uint8Array(encrypted))};
+}
+async function decryptValue(row,kind,keyToUse=vaultKey){
+  const aad=utf8.encode('okuma-bahcem-v1:'+session.user.id+':'+kind);
+  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes64(row.iv),additionalData:aad},keyToUse,bytes64(row.ciphertext));
+  return JSON.parse(decoder.decode(raw));
+}
+async function api(path,{method='GET',body,auth=false,headers={}}={}){
+  const h={apikey:CLOUD_KEY,'Content-Type':'application/json',...headers};
+  if(auth)h.Authorization='Bearer '+session.access_token;
+  const response=await fetch(CLOUD_URL+path,{method,headers:h,body:body===undefined?undefined:JSON.stringify(body),cache:'no-store',redirect:'error',signal:AbortSignal.timeout(12000)});
+  const raw=await response.text();let payload=null;try{payload=raw?JSON.parse(raw):null}catch{}
+  if(!response.ok){const err=new Error('API '+response.status);err.status=response.status;err.code=payload?.error_code||payload?.code||payload?.error;throw err}
+  return payload;
+}
+function setSession(s){if(!s?.access_token||!s?.refresh_token||!s?.user?.id)throw Error('session');session={...s,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600)}}
+async function ensureSession(){
+  if(!session)throw Error('session');
+  if(session.expires_at>Date.now()/1000+75)return;
+  const user=session.user,r=await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:{refresh_token:session.refresh_token}});
+  setSession({...r,user:r.user||user});
+}
+async function readRow(){
+  await ensureSession();
+  const rows=await api(vaultPath+'?user_id=eq.'+encodeURIComponent(session.user.id)+'&select=user_id,salt,iv,ciphertext,revision',{auth:true});
+  return rows[0]||null;
+}
+async function readVault(row){
+  if(!row||row.salt!==vaultSalt)throw Error('vault');
+  const value=await decryptValue(row,'vault');
+  if(!validVault(value))throw Error('vault format');return value;
+}
+async function insertVault(value){
+  const box=await encryptValue(value,'vault');
+  return api(vaultPath,{method:'POST',auth:true,headers:{Prefer:'return=representation'},body:{user_id:session.user.id,salt:vaultSalt,...box,revision:1}});
+}
+async function updateVault(row,value){
+  const box=await encryptValue(value,'vault');
+  const rows=await api(vaultPath+'?user_id=eq.'+encodeURIComponent(session.user.id)+'&revision=eq.'+row.revision,{method:'PATCH',auth:true,headers:{Prefer:'return=representation'},body:{...box,revision:Number(row.revision)+1,updated_at:new Date().toISOString()}});
+  return rows.length===1;
+}
+function readLegacy(){
+  if(!legacyRaw)return null;
+  try{const d=JSON.parse(legacyRaw);return validVault(d)?d:null}catch{return null}
+}
+function forgetLegacy(){
+  if(legacyRaw===null)return;
+  try{if(localStorage.getItem(key)===legacyRaw)localStorage.removeItem(key);else return;legacyRaw=null}catch{}
+}
+async function openVault(phrase){
+  const legacy=readLegacy();
+  for(let attempts=0;attempts<5;attempts++){
+    let row=await readRow();
+    if(!row){
+      vaultSalt=random64(16);vaultKey=await deriveVaultKey(phrase,vaultSalt);
+      const initial=mergeLegacy(blank(),legacy);
+      try{await insertVault(initial);forgetLegacy();return initial}catch(e){if(e.status===409)continue;throw e}
+    }
+    vaultSalt=row.salt;vaultKey=await deriveVaultKey(phrase,vaultSalt);
+    let existing;try{existing=await readVault(row)}catch(e){if(e.name==='OperationError')throw Error('parola');throw e}
+    const merged=mergeLegacy(existing,legacy);
+    if(!same(existing,merged)&&!(await updateVault(row,merged)))continue;
+    forgetLegacy();return merged;
+  }
+  throw Error('busy');
+}
+function persistJournal(){
+  if(!session||!vaultKey)return Promise.resolve();
+  const id=journalKey(),payload=clone(pending),salt=vaultSalt,activeKey=vaultKey;
+  journalTail=journalTail.catch(()=>{}).then(async()=>{
+    if(!session||vaultKey!==activeKey)return;
+    if(!payload.length){localStorage.removeItem(id);return}
+    const encrypted=await encryptValue(payload,'journal',activeKey);
+    localStorage.setItem(id,JSON.stringify({salt,...encrypted}));
+  }).catch(()=>{cloudStatus('⚠ Çevrimdışı yedek saklanamadı; sayfayı kapatma.','bad')});
+  return journalTail;
+}
+async function restoreJournal(){
+  const raw=localStorage.getItem(journalKey());
+  if(!raw)return [];
+  const row=JSON.parse(raw);
+  if(row.salt!==vaultSalt)throw Error('journal');
+  const ops=await decryptValue(row,'journal');
+  if(!Array.isArray(ops))throw Error('journal');return ops;
+}
+function scheduleCloud(delay=100){
+  clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>syncCloud(),delay);
+}
+function cloudSave(msg){
+  if(!session||!vaultKey||!shadow)return;
+  const change=makePatch(shadow,data);shadow=clone(data);
+  if(change.length){pending.push(...change);cloudStatus('⏳ Buluta kaydediliyor…','wait');$('notice').textContent=msg==='Kaydedildi.'?'İşaret kaydediliyor…':msg;persistJournal();scheduleCloud(90)}
+}
+async function syncCloud(){
+  if(!session||!vaultKey||syncing)return;
+  if(!pending.length&&(busy||['book','roster','unlockCode'].includes(document.activeElement?.id)))return;
+  syncing=true;
+  try{
+    for(let tries=0;tries<6;tries++){
+      const row=await readRow();
+      if(!row)throw Error('vault missing');
+      const current=await readVault(row),sent=pending.slice(),merged=applyPatch(current,sent);
+      if(sent.length&&!same(current,merged)&&!(await updateVault(row,merged)))continue;
+      pending.splice(0,sent.length);
+      const next=applyPatch(merged,pending);
+      if(!same(data,next)){data=next;shadow=clone(next);render()}else shadow=clone(data);
+      await persistJournal();
+      if(pending.length){cloudStatus('⏳ Buluta kaydediliyor…','wait');scheduleCloud(100)}
+      else{cloudStatus('☁ Buluta kaydedildi · '+new Date().toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),'ok');$('notice').textContent='Kayıtların cihazların arasında eşitlendi.'}
+      return;
+    }
+    throw Error('revision');
+  }catch(e){
+    cloudStatus(pending.length?'⚠ Bulut bağlantısı yok; değişiklikler bu cihazda şifreli olarak bekliyor.':'⚠ Bulut bağlantısı yok; tekrar denenecek.','bad');
+    clearTimeout(retryTimer);retryTimer=setTimeout(()=>syncCloud(),5000);
+  }finally{syncing=false}
+}
+function lockUI(){
+  $('appShell').hidden=true;$('cloudLogin').hidden=false;$('cloudLogin').scrollIntoView({block:'start'});
+  $('cloudPassword').value='';$('cloudPhrase').value='';$('unlockCode').value='';overlay.hidden=true;
+  data=blank();shadow=null;render();$('cloudLoginButton').focus();
+}
+async function logoutCloud(automatic=false){
+  if(authBusy||!session)return;
+  if(!automatic&&busy)return;
+  $('cloudLogout').disabled=true;
+  if(pending.length&&!syncing)await syncCloud();
+  // If a save is in flight, wait briefly; keep the encrypted journal on failure.
+  for(let i=0;i<90&&syncing;i++)await new Promise(resolve=>setTimeout(resolve,150));
+  if(syncing){$('cloudLogout').disabled=false;cloudStatus('⏳ Kayıt işlemi bitince tekrar çıkış yap.','wait');return}
+  if(pending.length){await persistJournal();if(!automatic&&!confirm('Bazı değişiklikler henüz buluta ulaşmadı. Bu cihazdaki şifreli kayıt sonraki girişte yeniden gönderilecek. Çıkılsın mı?')){$('cloudLogout').disabled=false;return}}
+  const token=session.access_token;
+  try{await fetch(CLOUD_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:CLOUD_KEY,Authorization:'Bearer '+token},keepalive:true,signal:AbortSignal.timeout(3000)})}catch{}
+  // Stop all future operations from accessing this account.
+  clearTimeout(syncTimer);clearTimeout(retryTimer);session=null;vaultKey=null;vaultSalt='';pending=[];shadow=null;lockUI();$('cloudLogout').disabled=false;
+  authMessage(automatic?'Gizlilik için oturum kapatıldı. Yeniden giriş yap.':'Oturum kapatıldı.');
+}
+async function loginCloud(e){
+  e.preventDefault();if(authBusy||session)return;
+  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value,phrase=$('cloudPhrase').value;
+  if(phrase.length<16){authMessage('Bahçe şifreleme anahtarın en az 16 karakter olmalı.');return}
+  if(password===phrase){authMessage('Bahçe şifreleme anahtarın hesap parolandan farklı olmalı.');return}
+  authBusy=true;$('cloudLoginButton').disabled=true;$('cloudRegister').disabled=true;authMessage('Giriş yapılıyor ve kayıtlar açılıyor…');
+  try{
+    const r=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email,password}});setSession(r);
+    const opened=await openVault(phrase);
+    pending=await restoreJournal();data=applyPatch(opened,pending);shadow=clone(data);
+    $('cloudPassword').value='';$('cloudPhrase').value='';
+    $('cloudLogin').hidden=true;$('appShell').hidden=false;
+    $('unlockPanel').hidden=classes.every(c=>data.rosters[c]?.length);
+    authMessage('');lastActivity=Date.now();render();cloudStatus('☁ Bulut bağlantısı hazır','ok');
+    if(pending.length)scheduleCloud(50);
+  }catch(err){
+    session=null;vaultKey=null;vaultSalt='';pending=[];shadow=null;data=blank();
+    authMessage(err.message==='parola'?'Bahçe şifreleme anahtarı yanlış. Önceki kayıtlar değiştirilmedi.':err.code==='email_not_confirmed'?'Önce e-postana gelen doğrulama bağlantısına dokun, ardından tekrar giriş yap.':err.status===400||err.status===401?'Hesap parolanı ve e-posta adresini kontrol et. İlk kullanımda hesap oluşturmalısın.':'Giriş veya bulut bağlantısı başarısız. Mevcut yerel kayıtlar silinmedi; tekrar dene.');
+  }finally{authBusy=false;$('cloudLoginButton').disabled=false;$('cloudRegister').disabled=false}
+}
+async function registerCloud(){
+  if(authBusy||session)return;
+  const email=$('cloudEmail').value.trim(),password=$('cloudPassword').value;
+  if(!$('cloudEmail').checkValidity()||password.length<10){authMessage('Geçerli bir e-posta ve en az 10 karakterlik hesap parolası gir.');return}
+  authBusy=true;$('cloudLoginButton').disabled=true;$('cloudRegister').disabled=true;authMessage('Hesap oluşturuluyor…');
+  try{
+    const redirect=location.origin+location.pathname;
+    const r=await api('/auth/v1/signup?redirect_to='+encodeURIComponent(redirect),{method:'POST',body:{email,password}});
+    authMessage(r?.access_token?'Hesap oluşturuldu. Bahçe şifreleme anahtarını yazıp Giriş yap düğmesine bas.':'E-postanı kontrol et ve doğrulama bağlantısını aç. Sonra bu sayfaya dönerek aynı hesapla giriş yap.');
+  }catch(err){authMessage(err.status===429?'E-posta gönderim sınırına ulaşıldı. Birkaç dakika sonra tekrar dene.':'Hesap oluşturulamadı. Bilgileri kontrol et veya daha önce kaydolduysan giriş yap.')}
+  finally{authBusy=false;$('cloudLoginButton').disabled=false;$('cloudRegister').disabled=false}
+}
+$('cloudForm').onsubmit=loginCloud;
+$('cloudRegister').onclick=registerCloud;
+$('cloudLogout').onclick=()=>logoutCloud(false);
+$('cloudRefresh').onclick=()=>syncCloud();
+addEventListener('online',()=>scheduleCloud(50));
+addEventListener('focus',()=>scheduleCloud(50));
+addEventListener('beforeunload',e=>{if(session&&pending.length){e.preventDefault();e.returnValue=''}});
+for(const type of ['pointerdown','keydown','touchstart'])addEventListener(type,()=>{lastActivity=Date.now()},{passive:true});
+setInterval(()=>{if(session){if(Date.now()-lastActivity>60*60*1000&&!busy&&!syncing&&!authBusy)logoutCloud(true);else syncCloud()}},8000);
+// Only migration code may read the old, device-only plaintext record. Keep it until a cloud write succeeds.
+data=blank();$('appShell').hidden=true;$('cloudLogin').hidden=false;
+if(legacyRaw)$('migrationHint').hidden=false;
+if(location.hash.includes('access_token=')||location.hash.includes('error=')){
+  window.history.replaceState(null,'',location.pathname+location.search);authMessage('E-posta doğrulama bağlantısından geldin. Şimdi hesabınla giriş yap.');
+}
+
 render();
 </script></body></html>
+
